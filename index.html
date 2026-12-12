@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdullah Run</title>
+<style>
+body{margin:0;background:#0b2e13;color:#fff;font-family:sans-serif;text-align:center}
+canvas{background:#14532d;display:block;margin:auto;max-width:100%}
+button{font-size:20px;padding:12px 18px;margin:6px;border:0;border-radius:10px;background:#00c853;color:#fff}
+</style>
+</head>
+<body>
+<h2>Abdullah Run</h2>
+<canvas id="c" width="360" height="500"></canvas>
+<button onclick="left()">Left</button>
+<button onclick="jump()">Jump</button>
+<button onclick="right()">Right</button>
+<script>
+let x=document.getElementById("c").getContext("2d");
+let lane=1,py=430,vy=0,score=0,speed=4,over=false,items=[],time=0;
+let lanes=[60,180,300];
+function left(){if(lane>0)lane--;}
+function right(){if(lane<2)lane++;}
+function jump(){if(py>=430)vy=-13;}
+function restart(){lane=1;py=430;vy=0;score=0;speed=4;over=false;items=[];}
+document.getElementById("c").onclick=function(){if(over)restart();};
+function draw(){
+x.fillStyle="#14532d";x.fillRect(0,0,360,500);
+x.fillStyle="#333";x.fillRect(20,0,320,500);
+x.strokeStyle="#fff";x.setLineDash([20,20]);
+x.beginPath();x.moveTo(120,0);x.lineTo(120,500);x.moveTo(240,0);x.lineTo(240,500);x.stroke();
+for(let i=0;i<items.length;i++){
+let it=items[i];
+if(it.type=="coin"){x.fillStyle="gold";x.beginPath();x.arc(lanes[it.lane],it.y,14,0,7);x.fill();}
+else{x.fillStyle="#8d6e63";x.fillRect(lanes[it.lane]-25,it.y-20,50,40);}
+}
+x.fillStyle="#2196f3";x.beginPath();x.arc(lanes[lane],py,24,0,7);x.fill();
+x.fillStyle="#fff";x.font="20px sans-serif";x.fillText("Score: "+score,15,30);
+if(over){x.font="32px sans-serif";x.fillText("Game Over",95,240);x.font="18px sans-serif";x.fillText("Tap screen to restart",85,275);}
+}
+function update(){
+if(!over){
+time++;score++;speed=4+score/800;
+vy+=0.7;py+=vy;if(py>430){py=430;vy=0;}
+if(time%55==0){items.push({lane:Math.floor(Math.random()*3),y:-30,type:Math.random()<0.35?"coin":"rock"});}
+for(let i=items.length-1;i>=0;i--){
+items[i].y+=speed;
+if(items[i].y>530)items.splice(i,1);
+else if(items[i].lane==lane&&items[i].y>py-30&&items[i].y<py+30){
+if(items[i].type=="coin"){score+=50;items.splice(i,1);}
+else if(py>390){over=true;}
+}
+}
+}
+draw();requestAnimationFrame(update);
+}
+update();
+</script>
+</body>
+</html>
